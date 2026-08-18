@@ -18,13 +18,13 @@ feeds.
 |  |           |  ----------------------------------------   |
 |  |           |  SBS has a little collection of Soderbergh  |
 |  +-----------+  films and I'm sick so here we go. Really   |
-|                 enjoyed the style. Very similar to         |
-|  +------+  Tay  Haywire stylistically...                   |
-|  |  av  |  (taybenlor)                                     |
-|  +------+                                                  |
+|                 enjoyed the style.                         |
+|  +----+  d/n                                               |
+|  | av |  (u/n)                                             |
+|  +----+                                                    |
 |  watched last year                                         |
 |                                                            |
-|  ooo Powered by Letterboxd                  [==] 84%       |
+|  ooo Powered by Letterboxd                       [==] 84%  |
 +------------------------------------------------------------+
                         1200 x 825
 ```
@@ -43,11 +43,10 @@ feeds.
 - Renders the film poster, star rating (including half stars), the member's
   name with their username on its own line beneath it, and a relative watched
   date ("watched 3 days ago").
-- Shows the member's avatar, lifted from their `/films/` page since it isn't in
-  the feed, and cached so it is scraped once per profile rather than per refresh.
+- Shows the member's avatar - or a blank default if one cannot be accessed.
 - Draws a QR code linking to that exact review on Letterboxd, so you can scan
   it and read the whole thing — useful for any review, not just the long ones
-  that get clipped. No caption: a QR next to a film review explains itself.
+  that get clipped.
 - Sleeps between refreshes, keeping its place across sleeps in RTC memory.
 
 ## Hardware and software
@@ -59,13 +58,12 @@ feeds.
 | Board package | Soldered Inkplate Boards (esp32 3.0.0) — select **Inkplate 10** |
 | Library | InkplateLibrary 11.1.3 |
 
-Everything else is in this repo. No other libraries are needed — the JSON
-libraries an earlier draft used are gone, since the feed is parsed directly.
+Everything else is in this repo.
 
 ## First-time setup
 
 Written for someone starting from nothing. If you already have the Inkplate
-toolchain working, only steps 4-6 are new.
+toolchain working, only steps 3-5 are new.
 
 ### What you need
 
@@ -82,33 +80,21 @@ toolchain working, only steps 4-6 are new.
 ### 1. Arduino IDE and the board package
 
 1. Install [Arduino IDE 2.x](https://www.arduino.cc/en/software).
-2. **File → Preferences → Additional boards manager URLs**, and add:
-   ```
-   https://github.com/SolderedElectronics/Inkplate-Board-Definitions-for-Arduino-IDE/raw/refs/heads/main/package_Inkplate_Boards_index.json
-   ```
-3. **Tools → Board → Boards Manager**, search `Inkplate`, and install
-   **Soldered Inkplate Boards** (built against 3.0.0).
-4. **Tools → Board → Soldered Inkplate Boards → Inkplate 10**.
-5. Leave **Tools → PSRAM → Enabled** (the default). 3-bit greyscale allocates its
+2. Follow the steps (1-4) outlined in the [Soldered Quick Start Guide](https://docs.soldered.com/inkplate/10/quick-start-guide/) for Inkplate 10.
+3. Leave **Tools → PSRAM → Enabled** (the default). 3-bit greyscale allocates its
    frame buffers in PSRAM with `ps_malloc`; with PSRAM disabled the sketch
    compiles but fails at run time.
-6. Pick the port under **Tools → Port**. If no port appears, the USB-serial
+4. Pick the port under **Tools → Port**. If no port appears, the USB-serial
    driver for the board's bridge chip is missing — install it and re-plug.
 
-### 2. The Inkplate library
-
-**Tools → Manage Libraries**, search `Inkplate`, install **InkplateLibrary** by
-Soldered (built against 11.1.3). Nothing else is needed: the QR encoder ships
-with the board package, and the fonts are already in this repo.
-
-### 3. Get the sketch
+### 2. Get the sketch
 
 Clone or download this repository, then open the `.ino`.
 
 > Arduino requires the sketch folder and the `.ino` file to share a name. If you
 > rename one, rename the other, or the IDE will refuse to open it.
 
-### 4. WiFi credentials
+### 3. WiFi credentials
 
 Copy the template and fill in your network:
 
@@ -119,15 +105,15 @@ cp secrets.h.example secrets.h
 `secrets.h` is gitignored, so your credentials stay out of version control even
 if you push your fork.
 
-### 5. Choose whose reviews to show
+### 4. Choose whose reviews to show
 
 In `config.h`, list the profiles in `LB_PROFILES`. The username is the last part
-of the profile URL — for `letterboxd.com/greasybacon/` it is `greasybacon`:
+of the profile URL — for `letterboxd.com/greasybacon/` it is `greasybacon` (that's me):
 
 ```c
 static const char *LB_PROFILES[] = {
     "greasybacon",
-    "taybenlor",
+    "margaret_david",
 };
 ```
 
@@ -140,7 +126,7 @@ shown**, and that is roughly a quarter of a typical feed — the rest are diary
 entries with a rating but no words. A profile that never writes anything will
 simply be skipped.
 
-### 6. Upload and watch the first refresh
+### 5. Upload and watch the first refresh
 
 Upload, then open **Serial Monitor at 115200 baud**. A healthy first wake looks
 like this:
@@ -206,14 +192,10 @@ that is deep sleep, not a hang.
 
 ## How it works
 
-**One profile per wake.** Fetching all profiles would take ~5 seconds each; with
-15 profiles that's over a minute of radio time per refresh. Instead each wake
-handles a single profile, so the cost of a refresh doesn't grow with the length
-of your list.
+**One profile per wake.** Fetching all profiles would take ~5 seconds each; with 15 profiles that's over a minute of radio time per refresh. Instead each wake handles a single profile, so the cost of a refresh doesn't grow with the length of your list.
 
 **Streaming parse.** The feed is parsed off the socket one `<item>` at a time
-rather than buffered whole — a feed can be 450 KB, and peak memory stays at one
-item buffer regardless.
+rather than buffered whole — a feed can be 450 KB, and peak memory stays at one item buffer regardless.
 
 **Random selection by reservoir sampling.** Within the chosen profile, the
 sampler holds one candidate and replaces it with probability 1/n at the nth
@@ -236,26 +218,14 @@ Centring them meant the poster drifted vertically with the length of the
 member's name, which reads as the image moving between refreshes. The trade-off
 is that a short review leaves visible whitespace at the bottom right.
 
-**Avatars come from `/films/`, not the feed.** The RSS feed has no avatar, and a
-film page lists every reviewer's, so working out which one belongs to the author
-would mean parsing page structure. A member's own `/films/` page contains
-exactly one avatar reference — theirs. There is no earlier marker to stop at
-(`og:image` is a generic default share image), so finding it means streaming
-~45 KB of a ~200 KB page. The URL barely ever changes, so it is cached in RTC
-memory per profile: scraped once per profile per boot, after which each refresh
-only pulls the 2.6 KB image.
+**Avatars come from `/films/`, not the feed.** The RSS feed has no avatar, and a film page lists every reviewer's, so working out which one belongs to the author would mean parsing page structure. A member's own `/films/` page contains exactly one avatar reference — theirs. There is no earlier marker to stop at (`og:image` is a generic default share image), so finding it means streaming ~45 KB of a ~200 KB page. The URL barely ever changes, so it is cached in RTC memory per profile: scraped once per profile per boot, after which each refresh only pulls the 2.6 KB image.
 
 **QR codes come free with the board package.** Espressif's `qrcode` component
-ships with the ESP32 Arduino core and is already in the linker flags, so there is
-no library to install or vendor — just `#include <qrcode.h>`. At ECC LOW the
-longest of these URLs needs a 37×37 code, drawn at 3 px per module.
+ships with the ESP32 Arduino core and is already in the linker flags, so there is no library to install or vendor — just `#include <qrcode.h>`. At ECC LOW the longest of these URLs needs a 37×37 code, drawn at 3 px per module.
 
 It sits at the right-hand edge of the band that holds the film year and star
 rating, with its top edge lined up against the top of the year's digits so it
-reads as spanning both rows. That alignment is done against the font's measured
-cap height, because the year is positioned by its baseline. Where an entry has no
-year the code lines up with the stars instead, and the band stretches so the rule
-below the heading moves down rather than the code overlapping it.
+reads as spanning both rows. That alignment is done against the font's measured cap height, because the year is positioned by its baseline. Where an entry has no year the code lines up with the stars instead, and the band stretches so the rule below the heading moves down rather than the code overlapping it.
 
 **State resets on power loss.** RTC memory survives deep sleep but not a power
 cycle, so unplugging restarts the history. Rotation itself is random, so a
@@ -374,9 +344,7 @@ again:
 ## Regenerating the Letterboxd mark
 
 `LetterboxdMark.h` is generated, not hand-written. The library's PNG decoder
-can't rescale and Letterboxd only serves the logo at 500 px, so the mark is
-reduced to a 36×36 1-bit bitmap offline (180 bytes, versus a 27 KB fetch on
-every wake).
+can't rescale and Letterboxd only serves the logo at certain sizes we can't use, so the mark is reduced to a 36×36 1-bit bitmap offline (180 bytes, versus a 27 KB fetch on every wake).
 
 ```
 python tools/genmark.py 36 LetterboxdMark.h
@@ -391,6 +359,4 @@ by Letterboxd**. The Letterboxd name and logo are their trademarks, reproduced
 here only to credit the source of the data, and the reviews shown belong to the
 people who wrote them.
 
-The `Fonts/` directory contains Adafruit GFX fonts copied from InkplateLibrary;
-see that library's `licenses/AdafruitGFX_License.txt` for their terms. Add a
-license of your own choosing for the code in this repo.
+The `Fonts/` directory contains Adafruit GFX fonts copied from InkplateLibrary; see that library's `licenses/AdafruitGFX_License.txt` for their terms.
