@@ -359,4 +359,12 @@ by Letterboxd**. The Letterboxd name and logo are their trademarks, reproduced
 here only to credit the source of the data, and the reviews shown belong to the
 people who wrote them.
 
-The `Fonts/` directory contains Adafruit GFX fonts copied from InkplateLibrary; see that library's `licenses/AdafruitGFX_License.txt` for their terms.
+### Licence
+
+The code in this repository is released under the **BSD 2-Clause License** — see
+[`LICENSE`](LICENSE).
+
+The `Fonts/` directory contains Adafruit GFX fonts copied from InkplateLibrary.
+They are BSD 2-Clause too, under Adafruit's own copyright, and that licence
+requires the notice travel with them — so it is kept alongside the fonts in
+[`Fonts/LICENSE`](Fonts/LICENSE) rather than folded into the project licence.
