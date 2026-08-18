@@ -11,12 +11,12 @@ feeds.
 ```
 +------------------------------------------------------------+
 |                                                            |
-|  +-----------+  The Girlfriend Experience                  |
-|  |           |  2009                          +--------+   |
-|  |  poster   |  ***..                         |   QR   |   |
+|  +-----------+  Conclave                                   |
+|  |           |  2024                          +--------+   |
+|  |  poster   |  ****.                         |   QR   |   |
 |  |  300x450  |                                +--------+   |
 |  |           |  ----------------------------------------   |
-|  |           |  SBS has a little collection of Soderbergh  |
+|  |           |  SBS has a little collection of great       |
 |  +-----------+  films and I'm sick so here we go. Really   |
 |                 enjoyed the style.                         |
 |  +----+  d/n                                               |
@@ -28,6 +28,10 @@ feeds.
 +------------------------------------------------------------+
                         1200 x 825
 ```
+
+Here's what it looks like in real life:
+
+<img width="916" height="818" alt="inkplate_example" src="https://github.com/user-attachments/assets/0b189d07-9c45-4e15-8748-e84033b99ad1" />
 
 ## What it does
 
