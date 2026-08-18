@@ -1,0 +1,19 @@
+# WiFi credentials - never commit these
+secrets.h
+
+# Arduino build output
+build/
+*.bin
+*.elf
+*.hex
+*.map
+
+# Local tool settings (delete this line if you want to share them)
+.claude/settings.local.json
+
+# Editor / OS noise
+.vscode/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
